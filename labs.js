@@ -167,8 +167,8 @@ window.PSYCH_LABS = (function () {
       progressEl.textContent = `10試行完了（正答率 ${acc}%）`;
       insightEl.innerHTML =
         diff > 40
-          ? `<strong>ストループ干渉（+${diff} ms）が観測されました。</strong>「文字を読む」自動処理（システム1）を抑えてインクの色を答えるため、前頭前野に余分な実行制御コストがかかっています。`
-          : `<strong>非常に素早い制御反応（差 ${diff} ms）でした。</strong>注意を色の特徴へ強く絞り込めた状態ですが、試行を増やしたり疲労時に行ったりすると多くの人で+100〜300msの遅延が現れます。`;
+          ? `<strong>ストループ干渉（+${diff} ms）を観測。</strong>「文字を読む」自動処理（システム1）を抑えてインクの色を答えるため、前頭前野に余分な実行制御の負荷がかかる`
+          : `<strong>素早い制御反応（差 ${diff} ms）。</strong>注意を色に絞り込めた状態。試行を増やしたり疲れている時に行ったりすると、多くの人で+100〜300msの遅れが出る`;
     }
 
     startBtn.addEventListener("click", () => {
@@ -356,7 +356,7 @@ window.PSYCH_LABS = (function () {
       drawValueTag(`${lossV.toFixed(1)}`, lx + 10, Math.min(274, ly + 8), t.terracotta);
 
       const neededGain = Math.round(amt * Math.pow(lambda, 1 / 0.88));
-      insightEl.innerHTML = `<strong>損失回避係数 λ = ${lambda.toFixed(2)}</strong> のとき、${amt.toLocaleString("ja-JP")}円を失う痛み（${lossV.toFixed(1)}）は、同額を得る喜び（+${gainV.toFixed(1)}）の <strong>${lambda.toFixed(2)}倍</strong> に感じられます。この痛みを心理的に相殺するには、約 <strong>${neededGain.toLocaleString("ja-JP")}円</strong> の利得が必要です。`;
+      insightEl.innerHTML = `<strong>損失回避係数 λ = ${lambda.toFixed(2)}</strong> のとき、${amt.toLocaleString("ja-JP")}円を失う痛み（${lossV.toFixed(1)}）は、同額を得る喜び（+${gainV.toFixed(1)}）の <strong>${lambda.toFixed(2)}倍</strong> に感じられる。この痛みを相殺するには約 <strong>${neededGain.toLocaleString("ja-JP")}円</strong> の利得が要る`;
     }
 
     function updateFramingUI() {
@@ -382,13 +382,13 @@ window.PSYCH_LABS = (function () {
       if (frameMode === "gain") {
         frameResultEl.innerHTML =
           choice === "A"
-            ? "<strong>多数派（原実験72%）と同じ選択です。</strong>「助かる」という利得フレームでは確実な利益を守るリスク回避に傾きます。上のボタンを「死亡フレーム」に切り替えて比べてみてください（数学的には全く同じ条件です！）。"
-            : "<strong>確率案（原実験28%）を選択しました。</strong>多くの人は利得フレームでは確実案を選びますが、死亡フレームに切り替えると一気に確率案へ逆転します。";
+            ? "<strong>多数派（原実験72%）と同じ選択。</strong>「助かる」という利得フレームでは確実な利益を守るリスク回避に傾く。上のボタンで「死亡フレーム」に切り替えて比べてみてほしい（数学的には同じ条件）"
+            : "<strong>確率案（原実験28%）を選択。</strong>多くの人は利得フレームでは確実案を選ぶが、死亡フレームでは確率案へ逆転する";
       } else {
         frameResultEl.innerHTML =
           choice === "B"
-            ? "<strong>多数派（原実験78%）と同じ選択です！</strong>対策AとC、BとDは数学的に完全同一ですが、「死亡する」という損失フレームになると確実な損失を嫌ってリスクを取る傾向へ劇的に逆転します。"
-            : "<strong>確実案（原実験22%）を選びました。</strong>フレーム表現に左右されない一貫した選択です。原実験では78%が確実な損失を避けて確率案へ傾きました。";
+            ? "<strong>多数派（原実験78%）と同じ選択。</strong>対策AとC、BとDは数学的に同一だが、「死亡する」という損失フレームでは確実な損失を嫌ってリスクを取る方へ逆転する"
+            : "<strong>確実案（原実験22%）を選択。</strong>フレームに左右されない一貫した選択。原実験では78%が確実な損失を避けて確率案を選んだ";
       }
     }
 
@@ -527,11 +527,11 @@ window.PSYCH_LABS = (function () {
       day30SpacedEl.textContent = `${d30Active}%`;
 
       if (reviewMode === "spaced") {
-        insightEl.innerHTML = `<strong>間隔反復（1・3・7・14日目に検索復習）</strong>を行うと、復習のたびに記憶安定性が伸び、30日後の保持率は <strong>約${d30Active}%</strong>（復習なしは${d30None}%）まで向上します。処理水準を「深い意味処理」へ上げるとさらに傾きが緩やかになります。`;
+        insightEl.innerHTML = `<strong>間隔反復（1・3・7・14日目に検索復習）</strong>を行うと、復習のたびに記憶安定性が伸び、30日後の保持率は <strong>約${d30Active}%</strong>（復習なしは${d30None}%）まで上がる。処理水準を「深い意味処理」へ上げると曲線はさらに緩やかになる`;
       } else if (reviewMode === "cram") {
-        insightEl.innerHTML = `<strong>一夜漬け（集中学習）</strong>は直後のテストには有効でも、復習間隔が空かないため記憶の安定化が弱く、30日後には <strong>約${d30Active}%</strong> まで急速に低下します。`;
+        insightEl.innerHTML = `<strong>一夜漬け（集中学習）</strong>は直後のテストには有効でも、復習間隔が空かないため記憶の安定化が弱く、30日後には <strong>約${d30Active}%</strong> まで下がる`;
       } else {
-        insightEl.innerHTML = `<strong>復習なし</strong>の場合、学習直後の忘却が最も急激で、30日後には <strong>約${d30None}%</strong> まで落ち込みます。「間隔反復」に切り替えてテスト復習の効果を比較してみてください。`;
+        insightEl.innerHTML = `<strong>復習なし</strong>の場合、学習直後の忘却が最も急激で、30日後には <strong>約${d30None}%</strong> まで落ちる。「間隔反復」に切り替えて復習の効果を比べられる`;
       }
     }
 
@@ -626,7 +626,7 @@ window.PSYCH_LABS = (function () {
           ctx.restore();
 
           const errPct = (((val - baseLen) / baseLen) * 100).toFixed(1);
-          insightEl.innerHTML = `<strong>実測結果：</strong>上の基準線は 220px、あなたが同じ長さに見えると調整した下の線は <strong>${Math.round(val)}px（誤差 ${errPct >= 0 ? "+" : ""}${errPct}%）</strong> でした。多くの人は外向き矢羽の線を長く錯覚するため、下の線を+10〜25%長く調整してしまいます。`;
+          insightEl.innerHTML = `<strong>実測結果：</strong>上の基準線は 220px、あなたが同じ長さに見えると調整した下の線は <strong>${Math.round(val)}px（誤差 ${errPct >= 0 ? "+" : ""}${errPct}%）</strong>。多くの人は外向き矢羽の線を長く錯覚するため、下の線を+10〜25%長く調整する`;
         } else {
           insightEl.innerHTML = "スライダーを動かして「上の横線と下の横線がちょうど同じ長さ」に見えるところで<strong>「答え合わせ」</strong>を押してください。";
         }
@@ -679,7 +679,7 @@ window.PSYCH_LABS = (function () {
           ctx.restore();
 
           const errPct = (((rightR - baseR) / baseR) * 100).toFixed(1);
-          insightEl.innerHTML = `<strong>実測結果：</strong>左の基準半径は 26.0px、あなたの調整値は <strong>${rightR.toFixed(1)}px（誤差 ${errPct >= 0 ? "+" : ""}${errPct}%）</strong>。点線が本当の基準サイズです。小さな円に囲まれた右側は大きく見えるため、多くの人は右を小さめに調整します。`;
+          insightEl.innerHTML = `<strong>実測結果：</strong>左の基準半径は 26.0px、あなたの調整値は <strong>${rightR.toFixed(1)}px（誤差 ${errPct >= 0 ? "+" : ""}${errPct}%）</strong>。点線が本当の基準サイズ。小さな円に囲まれた右側は大きく見えるため、多くの人は右を小さめに調整する`;
         } else {
           insightEl.innerHTML = "左右のオレンジ色の中心円がちょうど同じ大きさに見えるよう調整して、<strong>「答え合わせ」</strong>を押してください。";
         }
@@ -733,7 +733,7 @@ window.PSYCH_LABS = (function () {
           ctx.fillText("横顔の目線", 362, 106);
         }
 
-        insightEl.innerHTML = "<strong>ルビンの壺（図と地の反転）：</strong>中央の明るい領域を「図」として見ると壺に、左右の暗い領域を「図」として見ると向かい合う2人の横顔に見えます。両方を<strong>同時に</strong>見ることはできないのが知覚の排他性です。";
+        insightEl.innerHTML = "<strong>ルビンの壺（図と地の反転）：</strong>中央の明るい領域を「図」として見ると壺に、左右の暗い領域を「図」として見ると向かい合う2人の横顔に見える。両方を<strong>同時に</strong>は見られない（知覚の排他性）";
       }
     }
 
@@ -828,8 +828,8 @@ window.PSYCH_LABS = (function () {
       checkBtn.disabled = true;
       insightEl.innerHTML =
         currentMode === "unchunk"
-          ? `<strong>未チャンク結果：${text}。</strong>12文字はワーキングメモリの容量（コーワンの4±1／ミラーの7±2）を大きく超えるため、中盤以降が抜け落ちやすくなります。次に<strong>「チャンク化あり」</strong>を試して差を体感してみてください。`
-          : `<strong>チャンク化結果：${text}！</strong>文字数はほぼ同じでも、既存の長期記憶（NHK・USAなど）と結びつけて<strong>4チャンク</strong>に圧縮するだけで、短期記憶の限界を一気に突破できます。`;
+          ? `<strong>未チャンク結果：${text}。</strong>12文字はワーキングメモリの容量（コーワンの4±1／ミラーの7±2）を大きく超えるため、中盤以降が抜け落ちやすい。次に<strong>「チャンク化あり」</strong>で差を比べられる`
+          : `<strong>チャンク化結果：${text}！</strong>文字数はほぼ同じでも、既存の長期記憶（NHK・USAなど）と結びつけて<strong>4チャンク</strong>に圧縮すると、短期記憶の限界を超えて覚えられる`;
     }
 
     startUnchunkBtn.addEventListener("click", () => runRound("unchunk"));
