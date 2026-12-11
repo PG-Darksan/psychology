@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>心理学アトラス — 心理学の現象・用語137項目の解説と体験ラボ</title>
-  <meta name="description" content="認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。体験ラボと確認クイズ15問も">
+  <title>心理学アトラス — 心理学の現象・用語137項目の解説動画と体験ラボ</title>
+  <meta name="description" content="認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を解説動画・仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。全164本の解説動画、体験ラボ、確認クイズ15問を収録">
   <link rel="canonical" href="https://pg-darksan.github.io/psychology/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="心理学アトラス — 心理学の現象・用語137項目の解説と体験ラボ">
-  <meta property="og:description" content="認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。体験ラボと確認クイズ15問も">
+  <meta property="og:title" content="心理学アトラス — 心理学の現象・用語137項目の解説動画と体験ラボ">
+  <meta property="og:description" content="認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を解説動画・仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。全164本の解説動画、体験ラボ、確認クイズ15問を収録">
   <meta property="og:url" content="https://pg-darksan.github.io/psychology/">
   <meta property="og:site_name" content="心理学アトラス">
   <meta property="og:locale" content="ja_JP">
@@ -16,7 +16,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "心理学アトラス", "alternateName": "Psychology Atlas", "url": "https://pg-darksan.github.io/psychology/", "description": "認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。体験ラボと確認クイズ15問も", "inLanguage": "ja"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "心理学アトラス", "alternateName": "Psychology Atlas", "url": "https://pg-darksan.github.io/psychology/", "description": "認知バイアス・社会心理・記憶・学習・発達・臨床・知覚の7領域から、心理学の現象・用語137項目を解説動画・仕組み・古典実験・日常例・対処法・再現性の評価付きで解説。全164本の解説動画、体験ラボ、確認クイズ15問を収録", "inLanguage": "ja"}</script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,6 +43,7 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="主要ナビゲーション">
         <a href="#encyclopedia">現象・用語事典</a>
+        <a href="#video-library">解説動画</a>
         <a href="#scenarios">場面別ガイド</a>
         <a href="#labs">体験実験ラボ</a>
         <a href="#history">学派と歴史</a>
@@ -83,11 +84,11 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="hero-kicker">COMPREHENSIVE ENCYCLOPEDIA &amp; INTERACTIVE LAB</p>
+          <p class="hero-kicker">COMPREHENSIVE ENCYCLOPEDIA · 164 EXPLAINER VIDEOS &amp; LABS</p>
           <h1>心のしくみを解き明かす、<br />心理学現象・用語の総合事典</h1>
           <p class="hero-lead">
             認知バイアス、社会心理、記憶と注意、動機づけと感情、発達、臨床・防衛機制、知覚と錯視まで。
-            日常の意思決定から古典実験・最新の再現性レビューまでを137項目に整理。5つの体験型心理実験付き
+            全137項目と各領域・学派・誤解検証に計164本の解説動画と、5つの体験型心理実験を収録
           </p>
 
           <form class="hero-search-form" id="hero-search-form" role="search">
@@ -113,6 +114,10 @@
               <span class="hero-stat-label">収録現象・用語</span>
             </div>
             <div class="hero-stat">
+              <span class="hero-stat-num" id="hero-total-videos">164</span>
+              <span class="hero-stat-label">解説動画</span>
+            </div>
+            <div class="hero-stat">
               <span class="hero-stat-num">7</span>
               <span class="hero-stat-label">心理学大領域</span>
             </div>
@@ -128,7 +133,7 @@
         </div>
 
         <figure class="hero-figure">
-          <div class="hero-art-box">
+          <div class="hero-art-box" id="hero-media-box">
             <img
               src="./assets/hero-mind-atlas.jpg"
               width="1200"
@@ -136,10 +141,14 @@
               alt="知覚・意思決定・神経ネットワーク・幾何学錯視を象徴する心理学アトラスの図版"
               decoding="async"
             />
+            <button type="button" class="hero-play-overlay" id="hero-play-overlay" aria-label="心理学アトラスの紹介動画を再生">
+              <span class="play-circle" aria-hidden="true">▶</span>
+              <span class="hero-play-label">紹介動画を再生</span>
+            </button>
           </div>
           <figcaption class="hero-caption">
             <span>知覚・認知・意思決定・感情の体系図譜</span>
-            <span class="hero-caption-code">PLATE I · PSYCHE</span>
+            <button type="button" class="hero-caption-btn" id="hero-play-caption-btn">▶ 紹介動画を見る</button>
           </figcaption>
         </figure>
       </div>
@@ -216,6 +225,8 @@
           </div>
         </div>
 
+        <div id="domain-video-banner" hidden></div>
+
         <div id="encyclopedia-results"></div>
 
         <div class="load-more-wrap" id="load-more-wrap" hidden>
@@ -226,16 +237,97 @@
     </section>
 
     <!-- ====================================================================
-         EVERYDAY SCENARIO FINDER ("こんな場面で働く心理学")
+         VIDEO LIBRARY & THEATER (ALL 164 EXPLAINER VIDEOS)
          ==================================================================== -->
-    <section class="section section-band" id="scenarios">
+    <section class="section section-band" id="video-library">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">02 · EVERYDAY SCENARIO GUIDE</p>
+            <p class="section-kicker">02 · VIDEO ATLAS &amp; THEATER</p>
+            <h2 class="section-title">動画で学ぶ心理学ライブラリー（全164本）</h2>
+            <p class="section-desc">
+              全137項目の解説動画に加え、7大領域ガイド・日常の「なぜ？」・主要7学派・よくある誤解の検証動画まで収録。連続再生やキーワード絞り込みに対応
+            </p>
+          </div>
+          <span class="video-count-pill" id="vl-total-badge">全 164 本収録</span>
+        </div>
+
+        <div class="video-theater">
+          <div class="theater-stage">
+            <video
+              id="theater-video"
+              class="theater-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="./videos/posters/atlas-intro.jpg"
+              src="./videos/atlas-intro.mp4"
+            ></video>
+          </div>
+
+          <div class="theater-bar">
+            <div class="theater-now">
+              <span class="theater-now-kicker" id="theater-kicker">総合紹介</span>
+              <h3 class="theater-now-title" id="theater-title">心理学アトラス 総合紹介</h3>
+              <p class="theater-now-sub" id="theater-sub">7大領域・137現象・5体験ラボの歩き方</p>
+            </div>
+            <div class="theater-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="theater-open-term-btn" hidden>事典の解説を開く</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="theater-prev-btn">← 前へ</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="theater-next-btn">次へ →</button>
+              <label class="autoplay-toggle">
+                <input type="checkbox" id="theater-autoplay" checked />
+                <span>連続再生</span>
+              </label>
+            </div>
+          </div>
+          <p class="theater-pr-note">
+            各動画の末尾に <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook（PR・広告）</a> の案内を掲載しています
+          </p>
+        </div>
+
+        <div class="vl-controls">
+          <div class="vl-top-row">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <label for="vl-search-input" class="sr-only">動画を検索</label>
+              <input
+                type="text"
+                id="vl-search-input"
+                class="search-input"
+                placeholder="動画タイトル・現象名・テーマで検索（例：忘却曲線、錯視、誤解）"
+              />
+              <button type="button" class="search-clear-btn" id="vl-search-clear" hidden aria-label="動画検索をクリア">×</button>
+            </div>
+            <div class="vl-result-label" id="vl-result-label"><strong>164</strong> 本を表示中</div>
+          </div>
+          <div class="filter-row" id="vl-group-row" aria-label="動画種別フィルター"></div>
+          <div class="filter-row" id="vl-cat-row" aria-label="領域フィルター" hidden></div>
+        </div>
+
+        <div class="video-grid" id="vl-grid"></div>
+
+        <div class="load-more-wrap" id="vl-more-wrap" hidden>
+          <button type="button" class="btn btn-primary" id="vl-more-btn">さらに動画を表示</button>
+          <button type="button" class="btn btn-secondary" id="vl-all-btn" style="margin-left: 8px;">すべて表示</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         EVERYDAY SCENARIO FINDER ("こんな場面で働く心理学")
+         ==================================================================== -->
+    <section class="section" id="scenarios">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">03 · EVERYDAY SCENARIO GUIDE</p>
             <h2 class="section-title">日常の「なぜ？」から引く心理学</h2>
             <p class="section-desc">
-              用語を知らなくても使える。買い物・会議・勉強・人間関係・SNS・メンタルケアの6つの悩みから、背後の心理現象へ直接進める
+              用語を知らなくても使える。買い物・会議・勉強・人間関係・SNS・メンタルケアの6つの悩みから、背後の心理現象と解説動画へ直接進める
             </p>
           </div>
         </div>
@@ -250,7 +342,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">03 · INTERACTIVE PSYCHOLOGY LABS</p>
+            <p class="section-kicker">04 · INTERACTIVE PSYCHOLOGY LABS</p>
             <h2 class="section-title">体感する心理学 — 5つの実験ラボ</h2>
             <p class="section-desc">
               心理学現象を体験・計測する。反応時間・損失回避・記憶定着・錯視誤差・ワーキングメモリ容量をその場で可視化
@@ -507,7 +599,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">04 · SCHOOLS &amp; HISTORY OF PSYCHOLOGY</p>
+            <p class="section-kicker">05 · SCHOOLS &amp; HISTORY OF PSYCHOLOGY</p>
             <h2 class="section-title">心理学の主要7学派と歴史の系譜</h2>
             <p class="section-desc">
               1879年のドイツ最初の実験室から、精神分析・行動主義・ゲシュタルト・人間性心理学・認知革命を経て、認知神経科学とオープンサイエンス時代に至る流れ
@@ -529,7 +621,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">05 · SCIENTIFIC LITERACY &amp; REPLICATION</p>
+            <p class="section-kicker">06 · SCIENTIFIC LITERACY &amp; REPLICATION</p>
             <h2 class="section-title">心理学の「よくある誤解」と再現性危機</h2>
             <p class="section-desc">
               ビジネス書やSNSで広まる「心理学の常識」には、原論文の過剰解釈や大規模追試で修正された説が多い。科学としての心理学を読み解くためのレビュー
@@ -563,7 +655,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">06 · PRACTICE QUIZ</p>
+            <p class="section-kicker">07 · PRACTICE QUIZ</p>
             <h2 class="section-title">心理学マスター確認クイズ（全15問）</h2>
             <p class="section-desc">
               日常・ビジネス・学習・臨床のエピソードから該当する心理学現象を当てる。テスト効果（検索練習）で知識が定着する
@@ -664,6 +756,7 @@
         <div class="footer-links">
           <a href="#top">トップへ戻る</a>
           <a href="#encyclopedia">現象事典</a>
+          <a href="#video-library">解説動画</a>
           <a href="#labs">体験ラボ</a>
           <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
         </div>
@@ -689,6 +782,19 @@
       </div>
 
       <div class="modal-body">
+        <div class="modal-video-block" id="modal-video-block" hidden>
+          <div class="modal-video-head">
+            <span class="modal-video-label">▶ 解説動画（末尾に HisatorNotebook PR を含む）</span>
+            <div class="modal-video-meta">
+              <span class="modal-video-dur" id="modal-video-dur">0:23</span>
+              <button type="button" class="modal-theater-jump" id="modal-theater-jump">シアターで連続再生 →</button>
+            </div>
+          </div>
+          <div class="modal-video-frame">
+            <video id="modal-video" controls playsinline preload="none"></video>
+          </div>
+        </div>
+
         <p class="modal-lead" id="modal-summary"></p>
 
         <div class="detail-block">
@@ -732,6 +838,7 @@
 
   <script src="./data-part1.js"></script>
   <script src="./data-part2.js"></script>
+  <script src="./video-manifest.js"></script>
   <script src="./labs.js"></script>
   <script src="./counter.js"></script>
   <script src="./app.js"></script>

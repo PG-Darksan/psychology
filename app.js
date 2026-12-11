@@ -15,6 +15,14 @@
   const SCENARIOS = DATA.SCENARIOS || [];
   const QUIZ = DATA.QUIZ || [];
 
+  const VIDEOS = Array.isArray(window.PSYCH_VIDEOS) ? window.PSYCH_VIDEOS : [];
+  const VIDEO_BY_KEY = new Map(VIDEOS.map((v) => [v.key, v]));
+  const VIDEO_BY_TERM = new Map(VIDEOS.filter((v) => v.termId).map((v) => [v.termId, v]));
+  const VIDEO_BY_DOMAIN = new Map(VIDEOS.filter((v) => v.domainId).map((v) => [v.domainId, v]));
+  const VIDEO_BY_SCENARIO = new Map(VIDEOS.filter((v) => v.group === "scenario").map((v) => [v.index, v]));
+  const VIDEO_BY_SCHOOL = new Map(VIDEOS.filter((v) => v.group === "school").map((v) => [v.index, v]));
+  const VIDEO_BY_MYTH = new Map(VIDEOS.filter((v) => v.group === "myth").map((v) => [v.index, v]));
+
   const CAT_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
   const TERM_MAP = new Map(TERMS.map((t) => [t.id, t]));
 
@@ -54,8 +62,33 @@
     activeModalId: null
   };
 
+  const videoState = {
+    group: "all", // all | overview | term | scenario | school | myth
+    category: "all",
+    query: "",
+    visibleCount: 12,
+    activeKey: VIDEOS[0] ? VIDEOS[0].key : "atlas-intro"
+  };
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function formatDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  function pauseAllVideos(exceptEl = null) {
+    $$("video").forEach((v) => {
+      if (v !== exceptEl && !v.paused) {
+        try {
+          v.pause();
+        } catch (_) {}
+      }
+    });
+  }
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -333,12 +366,14 @@
                 ${items
                   .map((t) => {
                     const cat = CAT_MAP.get(t.category);
+                    const hasVid = VIDEO_BY_TERM.has(t.id);
                     return `
                     <button type="button" class="index-row" data-open-term="${t.id}" style="--row-accent:${cat ? cat.colorVar : "var(--accent-primary)"};">
                       <span class="index-row-main">
                         <span class="index-row-title">${escapeHtml(t.title)}</span>
                         <span class="index-row-en">${escapeHtml(t.en)}</span>
                       </span>
+                      ${hasVid ? '<span class="index-video-badge">▶ 動画</span>' : ""}
                       <span class="index-row-cat">${escapeHtml(cat ? cat.short : "")}</span>
                     </button>
                   `;
@@ -369,11 +404,13 @@
               const rep = REP_META[t.replication] || REP_META.high;
               const isSaved = state.saved.has(t.id);
               const isLearned = state.learned.has(t.id);
+              const vid = VIDEO_BY_TERM.get(t.id);
               return `
               <article class="term-card${isLearned ? " is-learned" : ""}" tabindex="0" role="button" data-open-term="${t.id}" style="--card-accent:${cat ? cat.colorVar : "var(--accent-primary)"};">
                 <div class="term-card-top">
                   <span class="term-cat-label">${escapeHtml(cat ? cat.short : "")}</span>
                   <span class="term-card-flags">
+                    ${vid ? `<span class="term-video-badge" title="解説動画付き">▶ ${formatDur(vid.duration)}</span>` : ""}
                     ${isSaved ? '<span class="flag-icon is-saved" title="保存済み">★</span>' : ""}
                     ${isLearned ? '<span class="flag-icon is-learned" title="学習済み">✓ 済</span>' : ""}
                   </span>
@@ -411,9 +448,74 @@
     });
   }
 
+  function renderDomainVideoBanner() {
+    const wrap = $("#domain-video-banner");
+    if (!wrap) return;
+    if (state.category === "all" || !VIDEO_BY_DOMAIN.has(state.category)) {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    const vid = VIDEO_BY_DOMAIN.get(state.category);
+    const cat = CAT_MAP.get(state.category);
+    wrap.hidden = false;
+    wrap.className = "domain-video-banner";
+    wrap.innerHTML = `
+      <button type="button" class="domain-video-banner-thumb" id="domain-banner-play-thumb" aria-label="${escapeHtml(vid.title)} の解説動画を再生">
+        <img src="${escapeHtml(vid.poster)}" alt="${escapeHtml(vid.title)} サムネイル" loading="lazy" />
+        <span class="thumb-play-badge" aria-hidden="true">▶</span>
+        <span class="video-dur-pill">${formatDur(vid.duration)}</span>
+      </button>
+      <div class="domain-video-banner-info">
+        <span class="term-cat-label" style="color:${cat ? cat.colorVar : "var(--accent-primary)"};">領域ガイド動画</span>
+        <h3>${escapeHtml(vid.title)}</h3>
+        <p>${escapeHtml(vid.subtitle)} — この領域の主要現象と代表的実験をまとめたガイド動画（末尾に HisatorNotebook PR）</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="domain-banner-play-btn">▶ ここで再生する</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="domain-banner-theater-btn">この領域の動画を連続再生 →</button>
+        </div>
+      </div>
+    `;
+
+    const expandAndPlay = () => {
+      pauseAllVideos();
+      wrap.classList.add("is-expanded");
+      wrap.innerHTML = `
+        <div class="domain-video-banner-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">${escapeHtml(vid.title)} — 領域ガイド動画</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="domain-banner-close-btn">サムネイルに戻す</button>
+          </div>
+          <video class="domain-video-banner-player" controls autoplay playsinline poster="${escapeHtml(vid.poster)}" src="${escapeHtml(vid.src)}"></video>
+        </div>
+      `;
+      const closeBtn = $("#domain-banner-close-btn", wrap);
+      if (closeBtn) closeBtn.addEventListener("click", renderDomainVideoBanner);
+    };
+
+    const thumbBtn = $("#domain-banner-play-thumb", wrap);
+    const playBtn = $("#domain-banner-play-btn", wrap);
+    const theaterBtn = $("#domain-banner-theater-btn", wrap);
+    if (thumbBtn) thumbBtn.addEventListener("click", expandAndPlay);
+    if (playBtn) playBtn.addEventListener("click", expandAndPlay);
+    if (theaterBtn) {
+      theaterBtn.addEventListener("click", () => {
+        videoState.group = "term";
+        videoState.category = state.category;
+        videoState.query = "";
+        videoState.visibleCount = 12;
+        const vIn = $("#vl-search-input");
+        if (vIn) vIn.value = "";
+        renderVideoLibraryUI();
+        selectTheaterVideo(vid.key, true, true);
+      });
+    }
+  }
+
   function renderAllEncyclopediaUI() {
     renderDomainStrip();
     renderFilterChips();
+    renderDomainVideoBanner();
     renderEncyclopediaList();
   }
 
@@ -523,12 +625,22 @@
   }
 
   /* ------------------------------------------------------------------------
-     Editorial Detail Modal (with Deep Link & Related-Term Navigation)
+     Editorial Detail Modal (with Video, Deep Link & Related-Term Navigation)
      ------------------------------------------------------------------------ */
+  function stopModalVideo() {
+    const mv = $("#modal-video");
+    if (mv) {
+      try {
+        mv.pause();
+      } catch (_) {}
+    }
+  }
+
   function openTermModal(id) {
     const term = TERM_MAP.get(id);
     if (!term) return;
 
+    pauseAllVideos();
     state.activeModalId = id;
     const backdrop = $("#term-modal-backdrop");
     const cat = CAT_MAP.get(term.category);
@@ -547,6 +659,25 @@
     $("#modal-experiment").textContent = term.experiment;
     $("#modal-everyday").textContent = term.everyday;
     $("#modal-countermeasure").textContent = term.countermeasure;
+
+    // Term explainer video
+    const vBlock = $("#modal-video-block");
+    const mv = $("#modal-video");
+    const vDur = $("#modal-video-dur");
+    const vJump = $("#modal-theater-jump");
+    const vid = VIDEO_BY_TERM.get(id);
+    if (vBlock && mv && vid) {
+      vBlock.hidden = false;
+      mv.pause();
+      mv.poster = vid.poster;
+      mv.src = vid.src;
+      mv.load();
+      if (vDur) vDur.textContent = formatDur(vid.duration);
+      if (vJump) vJump.setAttribute("data-vkey", vid.key);
+    } else if (vBlock) {
+      vBlock.hidden = true;
+      stopModalVideo();
+    }
 
     // Related terms chips
     const relWrap = $("#modal-related");
@@ -597,6 +728,7 @@
   function closeTermModal() {
     const backdrop = $("#term-modal-backdrop");
     if (!backdrop || backdrop.hidden) return;
+    stopModalVideo();
     backdrop.hidden = true;
     document.body.style.overflow = "";
     state.activeModalId = null;
@@ -613,6 +745,7 @@
     const saveBtn = $("#modal-save-btn");
     const learnBtn = $("#modal-learn-btn");
     const copyBtn = $("#modal-copy-link-btn");
+    const theaterJump = $("#modal-theater-jump");
 
     if (closeBtn) closeBtn.addEventListener("click", closeTermModal);
     if (backdrop) {
@@ -623,6 +756,23 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeTermModal();
     });
+
+    if (theaterJump) {
+      theaterJump.addEventListener("click", () => {
+        const key = theaterJump.getAttribute("data-vkey");
+        closeTermModal();
+        if (key && VIDEO_BY_KEY.has(key)) {
+          const v = VIDEO_BY_KEY.get(key);
+          videoState.group = "term";
+          videoState.category = v.category || "all";
+          videoState.query = "";
+          const vIn = $("#vl-search-input");
+          if (vIn) vIn.value = "";
+          renderVideoLibraryUI();
+          selectTheaterVideo(key, true, true);
+        }
+      });
+    }
 
     if (saveBtn) {
       saveBtn.addEventListener("click", () => {
@@ -684,14 +834,46 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Scenarios, Schools, Timeline, Myths
+     Inline Card Video Embeds Helper (Scenarios / Schools / Myths)
+     ------------------------------------------------------------------------ */
+  function buildCardVideoSlotHtml(vid, label) {
+    if (!vid) return "";
+    return `
+      <div class="card-video-slot" data-inline-video="${escapeHtml(vid.key)}">
+        <button type="button" class="card-video-poster" aria-label="${escapeHtml(vid.title)} の${escapeHtml(label)}を再生">
+          <img src="${escapeHtml(vid.poster)}" alt="${escapeHtml(vid.title)} サムネイル" loading="lazy" />
+          <span class="thumb-play-badge" aria-hidden="true">▶</span>
+          <span class="card-video-tag">${escapeHtml(label)}</span>
+          <span class="video-dur-pill">${formatDur(vid.duration)}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function bindInlineVideoSlots(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-inline-video]").forEach((slot) => {
+      const btn = slot.querySelector(".card-video-poster");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const key = slot.getAttribute("data-inline-video");
+        const vid = VIDEO_BY_KEY.get(key);
+        if (!vid) return;
+        pauseAllVideos();
+        slot.innerHTML = `<video class="card-video-player" controls autoplay playsinline poster="${escapeHtml(vid.poster)}" src="${escapeHtml(vid.src)}"></video>`;
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Render Scenarios, Schools, Timeline, Myths (with Inline Videos)
      ------------------------------------------------------------------------ */
   function renderStaticCollections() {
     // Scenarios
     const scenGrid = $("#scenario-grid");
     if (scenGrid) {
       scenGrid.innerHTML = SCENARIOS.map(
-        (s) => `
+        (s, idx) => `
         <article class="scenario-card">
           <span class="scenario-kicker">${escapeHtml(s.kicker)}</span>
           <h3>${escapeHtml(s.title)}</h3>
@@ -704,6 +886,7 @@
               })
               .join("")}
           </div>
+          ${buildCardVideoSlotHtml(VIDEO_BY_SCENARIO.get(idx), "場面別解説動画")}
         </article>
       `
       ).join("");
@@ -711,21 +894,24 @@
       scenGrid.querySelectorAll("[data-open-term]").forEach((btn) => {
         btn.addEventListener("click", () => openTermModal(btn.getAttribute("data-open-term")));
       });
+      bindInlineVideoSlots(scenGrid);
     }
 
     // Schools
     const schGrid = $("#schools-grid");
     if (schGrid) {
       schGrid.innerHTML = SCHOOLS.map(
-        (sc) => `
+        (sc, idx) => `
         <article class="school-card">
           <div class="school-era">${escapeHtml(sc.era)}</div>
           <h3>${escapeHtml(sc.name)}</h3>
           <p class="school-figures">主要研究者：${escapeHtml(sc.figures)}</p>
           <p>${escapeHtml(sc.desc)}</p>
+          ${buildCardVideoSlotHtml(VIDEO_BY_SCHOOL.get(idx), "学派解説動画")}
         </article>
       `
       ).join("");
+      bindInlineVideoSlots(schGrid);
     }
 
     // Timeline
@@ -746,16 +932,383 @@
     const mythGrid = $("#myths-grid");
     if (mythGrid) {
       mythGrid.innerHTML = MYTHS.map(
-        (m) => `
+        (m, idx) => `
         <article class="myth-card">
           <span class="myth-tag">${escapeHtml(m.tag)}</span>
           <h3>${escapeHtml(m.myth)}</h3>
           <p class="myth-fact">${escapeHtml(m.fact)}</p>
           <div class="myth-takeaway"><strong>科学的ポイント：</strong>${escapeHtml(m.takeaway)}</div>
+          ${buildCardVideoSlotHtml(VIDEO_BY_MYTH.get(idx), "誤解検証動画")}
         </article>
       `
       ).join("");
+      bindInlineVideoSlots(mythGrid);
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     Hero Intro Video Trigger
+     ------------------------------------------------------------------------ */
+  function initHeroVideo() {
+    const heroTotalVideos = $("#hero-total-videos");
+    if (heroTotalVideos && VIDEOS.length) {
+      heroTotalVideos.textContent = String(VIDEOS.length);
+    }
+
+    const mediaBox = $("#hero-media-box");
+    const overlayBtn = $("#hero-play-overlay");
+    const captionBtn = $("#hero-play-caption-btn");
+    const introVid = VIDEO_BY_KEY.get("atlas-intro");
+
+    if (!mediaBox || !introVid) return;
+
+    let playing = false;
+    function activateHeroVideo() {
+      if (playing) {
+        const v = mediaBox.querySelector("video");
+        if (v) {
+          v.play().catch(() => {});
+        }
+        return;
+      }
+      playing = true;
+      pauseAllVideos();
+      mediaBox.classList.add("is-video-active");
+      mediaBox.innerHTML = `<video controls autoplay playsinline poster="${escapeHtml(introVid.poster)}" src="${escapeHtml(introVid.src)}"></video>`;
+      if (captionBtn) {
+        captionBtn.textContent = `再生中 · ${formatDur(introVid.duration)}`;
+      }
+    }
+
+    if (overlayBtn) overlayBtn.addEventListener("click", activateHeroVideo);
+    if (captionBtn) captionBtn.addEventListener("click", activateHeroVideo);
+  }
+
+  /* ------------------------------------------------------------------------
+     Video Library & Continuous Theater (All 164 Videos)
+     ------------------------------------------------------------------------ */
+  const VL_GROUP_LABELS = {
+    all: "すべて",
+    overview: "総合・7領域",
+    term: "現象・用語",
+    scenario: "日常のなぜ？",
+    school: "主要7学派",
+    myth: "よくある誤解"
+  };
+
+  function getFilteredVideos() {
+    const q = videoState.query.trim().toLowerCase();
+    return VIDEOS.filter((v) => {
+      if (videoState.group === "overview") {
+        if (v.group !== "intro" && v.group !== "domain") return false;
+      } else if (videoState.group !== "all" && v.group !== videoState.group) {
+        return false;
+      }
+      if (videoState.category !== "all" && (videoState.group === "all" || videoState.group === "term")) {
+        if (v.category !== videoState.category) return false;
+      }
+      if (q) {
+        const term = v.termId ? TERM_MAP.get(v.termId) : null;
+        const extra = term ? `${term.kana} ${term.en} ${term.origin} ${term.summary}` : "";
+        const hay = `${v.title} ${v.subtitle} ${extra}`.toLowerCase();
+        return hay.includes(q);
+      }
+      return true;
+    });
+  }
+
+  function selectTheaterVideo(key, autoplay = false, scrollToTheater = false) {
+    const vid = VIDEO_BY_KEY.get(key);
+    if (!vid) return;
+    videoState.activeKey = key;
+
+    const tv = $("#theater-video");
+    const kickerEl = $("#theater-kicker");
+    const titleEl = $("#theater-title");
+    const subEl = $("#theater-sub");
+    const openTermBtn = $("#theater-open-term-btn");
+
+    const groupKicker =
+      vid.group === "intro"
+        ? "総合紹介"
+        : vid.group === "domain"
+        ? "領域ガイド動画"
+        : vid.group === "scenario"
+        ? "場面別解説動画"
+        : vid.group === "school"
+        ? "学派解説動画"
+        : vid.group === "myth"
+        ? "誤解検証動画"
+        : (CAT_MAP.get(vid.category) ? `${CAT_MAP.get(vid.category).num} · ${CAT_MAP.get(vid.category).short}` : "現象解説動画");
+
+    if (kickerEl) kickerEl.textContent = `${groupKicker} · ${formatDur(vid.duration)}`;
+    if (titleEl) titleEl.textContent = vid.title;
+    if (subEl) subEl.textContent = vid.subtitle;
+    if (openTermBtn) {
+      if (vid.termId && TERM_MAP.has(vid.termId)) {
+        openTermBtn.hidden = false;
+        openTermBtn.setAttribute("data-tid", vid.termId);
+      } else {
+        openTermBtn.hidden = true;
+      }
+    }
+
+    if (tv) {
+      pauseAllVideos(tv);
+      tv.poster = vid.poster;
+      if (tv.getAttribute("data-loaded-key") !== key) {
+        tv.src = vid.src;
+        tv.setAttribute("data-loaded-key", key);
+        tv.load();
+      }
+      if (autoplay) {
+        tv.currentTime = 0;
+        tv.play().catch(() => {});
+      }
+    }
+
+    // Highlight active card in grid without re-rendering full DOM if present
+    $$(".video-card").forEach((card) => {
+      const isAct = card.getAttribute("data-vkey") === key;
+      card.classList.toggle("is-playing", isAct);
+      const pill = card.querySelector(".video-now-pill");
+      if (isAct && !pill) {
+        const wrap = card.querySelector(".video-thumb-wrap");
+        if (wrap) {
+          const sp = document.createElement("span");
+          sp.className = "video-now-pill";
+          sp.textContent = "選択中";
+          wrap.appendChild(sp);
+        }
+      } else if (!isAct && pill) {
+        pill.remove();
+      }
+    });
+
+    if (scrollToTheater) {
+      const sec = $("#video-library");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderVideoLibraryUI() {
+    const groupRow = $("#vl-group-row");
+    const catRow = $("#vl-cat-row");
+    const grid = $("#vl-grid");
+    const resLabel = $("#vl-result-label");
+    const moreWrap = $("#vl-more-wrap");
+    const moreBtn = $("#vl-more-btn");
+    const allBtn = $("#vl-all-btn");
+    const totalBadge = $("#vl-total-badge");
+
+    if (totalBadge && VIDEOS.length) {
+      totalBadge.textContent = `全 ${VIDEOS.length} 本収録`;
+    }
+
+    if (groupRow) {
+      const counts = {
+        all: VIDEOS.length,
+        overview: VIDEOS.filter((v) => v.group === "intro" || v.group === "domain").length,
+        term: VIDEOS.filter((v) => v.group === "term").length,
+        scenario: VIDEOS.filter((v) => v.group === "scenario").length,
+        school: VIDEOS.filter((v) => v.group === "school").length,
+        myth: VIDEOS.filter((v) => v.group === "myth").length
+      };
+      groupRow.innerHTML =
+        `<span class="filter-label">種別：</span>` +
+        Object.keys(VL_GROUP_LABELS)
+          .map(
+            (g) =>
+              `<button type="button" class="chip${videoState.group === g ? " is-active" : ""}" data-vl-group="${g}">${VL_GROUP_LABELS[g]} <span class="chip-count">${counts[g]}</span></button>`
+          )
+          .join("");
+
+      groupRow.querySelectorAll("[data-vl-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          videoState.group = btn.getAttribute("data-vl-group");
+          if (videoState.group !== "all" && videoState.group !== "term") {
+            videoState.category = "all";
+          }
+          videoState.visibleCount = 12;
+          renderVideoLibraryUI();
+        });
+      });
+    }
+
+    if (catRow) {
+      const showCats = videoState.group === "all" || videoState.group === "term";
+      catRow.hidden = !showCats;
+      if (showCats) {
+        catRow.innerHTML =
+          `<span class="filter-label">領域：</span>` +
+          `<button type="button" class="chip${videoState.category === "all" ? " is-active" : ""}" data-vl-cat="all">すべて</button>` +
+          CATEGORIES.map(
+            (c) =>
+              `<button type="button" class="chip${videoState.category === c.id ? " is-active" : ""}" data-vl-cat="${c.id}">${escapeHtml(c.short)}</button>`
+          ).join("");
+
+        catRow.querySelectorAll("[data-vl-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            videoState.category = btn.getAttribute("data-vl-cat");
+            videoState.visibleCount = 12;
+            renderVideoLibraryUI();
+          });
+        });
+      }
+    }
+
+    const list = getFilteredVideos();
+    if (resLabel) {
+      resLabel.innerHTML = `<strong>${list.length}</strong> / ${VIDEOS.length} 本を表示中`;
+    }
+
+    if (!grid) return;
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1 / -1;">
+          <p>条件に一致する解説動画が見つかりませんでした。</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="vl-reset-btn">絞り込みをリセット</button>
+        </div>
+      `;
+      if (moreWrap) moreWrap.hidden = true;
+      const rBtn = $("#vl-reset-btn");
+      if (rBtn) {
+        rBtn.addEventListener("click", () => {
+          videoState.group = "all";
+          videoState.category = "all";
+          videoState.query = "";
+          videoState.visibleCount = 12;
+          const vIn = $("#vl-search-input");
+          if (vIn) vIn.value = "";
+          const cBtn = $("#vl-search-clear");
+          if (cBtn) cBtn.hidden = true;
+          renderVideoLibraryUI();
+        });
+      }
+      return;
+    }
+
+    const slice = list.slice(0, videoState.visibleCount);
+    grid.innerHTML = slice
+      .map((v) => {
+        const isAct = v.key === videoState.activeKey;
+        return `
+          <button type="button" class="video-card${isAct ? " is-playing" : ""}" data-vkey="${escapeHtml(v.key)}">
+            <span class="video-thumb-wrap">
+              <img src="${escapeHtml(v.poster)}" alt="${escapeHtml(v.title)} サムネイル" loading="lazy" />
+              <span class="thumb-play-badge" aria-hidden="true">▶</span>
+              ${isAct ? '<span class="video-now-pill">選択中</span>' : ""}
+              <span class="video-dur-pill">${formatDur(v.duration)}</span>
+            </span>
+            <span class="video-card-body">
+              <span class="video-card-title">${escapeHtml(v.title)}</span>
+              <span class="video-card-sub">${escapeHtml(v.subtitle)}</span>
+            </span>
+          </button>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-vkey]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectTheaterVideo(btn.getAttribute("data-vkey"), true, true);
+      });
+    });
+
+    const rem = list.length - slice.length;
+    if (moreWrap) {
+      moreWrap.hidden = rem <= 0;
+      if (moreBtn) moreBtn.textContent = `さらに動画を表示（残り ${rem} 本）`;
+      if (allBtn) allBtn.textContent = `全 ${list.length} 本を一括表示`;
+    }
+  }
+
+  function initVideoLibrary() {
+    if (!VIDEOS.length) return;
+
+    const tv = $("#theater-video");
+    const prevBtn = $("#theater-prev-btn");
+    const nextBtn = $("#theater-next-btn");
+    const autoplayChk = $("#theater-autoplay");
+    const openTermBtn = $("#theater-open-term-btn");
+    const searchIn = $("#vl-search-input");
+    const clearBtn = $("#vl-search-clear");
+    const moreBtn = $("#vl-more-btn");
+    const allBtn = $("#vl-all-btn");
+
+    // Ensure only one <video> plays at a time across the whole document
+    document.addEventListener(
+      "play",
+      (e) => {
+        if (e.target && e.target.tagName === "VIDEO") {
+          pauseAllVideos(e.target);
+        }
+      },
+      true
+    );
+
+    function stepVideo(delta, autoplay = true) {
+      const list = getFilteredVideos();
+      if (!list.length) return;
+      const curIdx = list.findIndex((v) => v.key === videoState.activeKey);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+      selectTheaterVideo(list[nextIdx].key, autoplay, false);
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => stepVideo(-1, true));
+    if (nextBtn) nextBtn.addEventListener("click", () => stepVideo(1, true));
+
+    if (tv) {
+      tv.addEventListener("ended", () => {
+        if (autoplayChk && autoplayChk.checked) {
+          stepVideo(1, true);
+        }
+      });
+    }
+
+    if (openTermBtn) {
+      openTermBtn.addEventListener("click", () => {
+        const tid = openTermBtn.getAttribute("data-tid");
+        if (tid) openTermModal(tid);
+      });
+    }
+
+    if (searchIn) {
+      searchIn.addEventListener("input", () => {
+        videoState.query = searchIn.value;
+        videoState.visibleCount = 12;
+        if (clearBtn) clearBtn.hidden = !videoState.query;
+        renderVideoLibraryUI();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        videoState.query = "";
+        if (searchIn) searchIn.value = "";
+        clearBtn.hidden = true;
+        renderVideoLibraryUI();
+        if (searchIn) searchIn.focus();
+      });
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", () => {
+        videoState.visibleCount += 16;
+        renderVideoLibraryUI();
+      });
+    }
+
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        videoState.visibleCount = VIDEOS.length;
+        renderVideoLibraryUI();
+      });
+    }
+
+    renderVideoLibraryUI();
+    selectTheaterVideo(videoState.activeKey, false, false);
   }
 
   /* ------------------------------------------------------------------------
@@ -863,8 +1416,10 @@
   function init() {
     initTheme();
     initMobileNav();
+    initHeroVideo();
     initEncyclopediaControls();
     renderAllEncyclopediaUI();
+    initVideoLibrary();
     renderStaticCollections();
     initModal();
     initQuiz();
